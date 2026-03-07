@@ -56,6 +56,7 @@ export const Case = ({
         // JSX/DOM element
         <button
             className={className}
+
             // React uses synthetic events which wrap real browser events
             onClick={handleClick} // synthetic event binding/event prop/listener
             disabled={isOpened} // conditional attribute/boolean prop 

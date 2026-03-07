@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useReducer } from 'react';
+
 import { initializeGame, openCase, selectPlayerCase } from '../engine/gameEngine.js'
 import { calculateOffer, advanceRound } from '../engine/banker.js'
 
@@ -11,22 +12,70 @@ import { BankerPanel } from './BankerPanel';
   - hold React state
   - pass state + handlers to children
 */
+const gameReducer = (state, action) => {
+  switch (action.type) {
+    case "SELECT_CASE":
+      return {
+        ...selectPlayerCase(state, action.caseNumber),
+        actionLog: [
+          ...state.actionLog,
+          { type: "SELECT_CASE", caseNumber: action.caseNumber }
+        ]
+      };
+
+    case "OPEN_CASE":
+      return {
+        ...openCase(state, action.caseNumber),
+        actionLog: [
+          ...state.actionLog,
+          { type: "OPEN_CASE", caseNumber: action.caseNumber }
+        ]
+      };
+
+    case "DEAL":
+      return {
+        ...handleDealDecision(state, "deal"),
+        actionLog: [
+          ...state.actionLog,
+          { type: "DEAL" }
+        ]
+      };
+    case "NO_DEAL":
+      return {
+        ...handleDealDecision(state, "noDeal"),
+        actionLog: [
+          ...state.actionLog,
+          { type: "NO_DEAL" }
+        ]
+      };
+    default:
+      return state;
+  }
+}
 
 const App = () => {
 
   // initialize game once
-  const [gameState, setGameState] = useState(initializeGame());
+  const [gameState, dispatch] = useReducer(
+    gameReducer,
+    null,
+    initializeGame
+  );
 
   // handle selecting player case 
   const handleSelectPlayerCase = (caseNumber) => {
-    const newState = selectPlayerCase(gameState, caseNumber);
-    setGameState(newState);
+    dispatch({
+      type: "SELECT_CASE",
+      caseNumber
+    });
   }
 
   // handle opening a case 
   const handleOpenCase = (caseNumber) => {
-    const newState = openCase(gameState, caseNumber);
-    setGameState(newState);
+    dispatch({
+      type: "OPEN_CASE",
+      caseNumber
+    });
   }
 
   // handle banker call
@@ -47,6 +96,7 @@ const App = () => {
 
   return (
     <div>
+      <pre>{JSON.stringify(gameState.actionLog, null, 2)}</pre>
       <h1 style={{ color: 'red', fontSize: '40px' }}>
         deal / no deal
       </h1>
@@ -58,10 +108,14 @@ const App = () => {
         onOpen={handleOpenCase}
       />
       <BankerPanel
-        offer={gameState.currentOffer}
+        phase={gameState.phase}
+        offer={gameState.bankerOffer}
         round={gameState.roundNumber}
-        onCallBanker={handleBankerCall}
-        onNextRound={handleAdvanceRound}
+        onDecision={(decision) =>
+          dispatch({
+            type: decision === "deal" ? "DEAL" : "NO_DEAL"
+          })
+        }
       />
     </div>
   )

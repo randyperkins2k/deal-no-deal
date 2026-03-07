@@ -1,4 +1,5 @@
 
+import { calculateOffer } from "./banker.js";
 import { MONEY_VALUES } from "./constants.js";
 import shuffle from "./shuffle.js";
 
@@ -16,6 +17,7 @@ const hasBigValue = cases.some(c => c.value > 1000);
 gameState.playerCase !== null;
 // or, check if selected case is in cases array
 gameState.cases.some(c => c.caseNumber === gameState.playerCase);
+
 
 // 1 - state creation (distinct from React state)
 export const initializeGame = () => {
@@ -38,11 +40,13 @@ export const initializeGame = () => {
         remainingValues: [...MONEY_VALUES],
         playerCase: null,
         openedCases: [],
-        bankerReady: false,
         casesPerRound: [6, 5, 4, 3, 2, 1],
+        openedThisRound: 0, // start of round 
         roundNumber: 1,
-        currentOffer: 0,
-        gameOver: false
+        bankerOffer: null,
+        phase: "selectCase",
+        gameOver: false,
+        actionLog: []
     }
 }
 
@@ -55,7 +59,7 @@ export const openCase = (gameState, caseNumber) => {
     const caseObj = gameState.cases.find(c => c.caseNumber === caseNumber);
 
     // handles: non-existent case (99), case already opened, opening player's own case 
-    if (!caseObj || caseObj.opened || caseObj.caseNumber === newState.playerCase || gameState.gameOver) {
+    if (!caseObj || caseObj.opened || caseObj.caseNumber === gameState.playerCase || gameState.gameOver) {
         return gameState;
     }
 
@@ -82,13 +86,22 @@ export const openCase = (gameState, caseNumber) => {
 
     const bankerReady = openedThisRound >= requiredThisRound;
 
+    let bankerOffer = null;
+    let nextPhase = "opening";
+
+    if (bankerReady) {
+        nextPhase = "banker";
+        bankerOffer = calculateOffer(updatedRemainingValues);
+    }
+
     return {
         ...gameState,
         cases: updatedCases,
         remainingValues: updatedRemainingValues,
         openedCases: updatedOpenedCases,
         openedThisRound,
-        bankerReady
+        bankerOffer,
+        phase: nextPhase
     }
 }
 
@@ -110,16 +123,48 @@ export const selectPlayerCase = (gameState, caseNumber) => {
 }
 
 export const advanceRound = (gameState) => {
-    if (!gameState.bankerReady || gameState.gameOver) {
-        return gameState;
-    }
     return {
         ...gameState,
         roundNumber: gameState.roundNumber + 1,
         openedThisRound: 0,
-        bankerReady: false
     }
 }
+
+export const handleDealDecision = (gameState, decision) => {
+
+    if (gameState.phase !== "banker") return gameState;  // guard clause
+
+    if (decision === 'deal') {
+        return {
+            ...gameState,
+            phase: "gameOver",
+            gameOver: true,
+            finalWinnings: gameState.bankerOffer,
+            bankerOffer: null, // clears offer at game end - avoids UI issues
+        }
+    }
+
+    if (decision === 'noDeal') {
+        const nextState = advanceRound(gameState);
+
+        return {
+            ...nextState,
+            bankerOffer: null,
+            phase: "opening",
+        };
+    }
+    return gameState;
+}
+
+export const getPlayerCaseValue = (gameState) => {
+    const playerCase = gameState.cases.find(
+        c => c.caseNumber === gameState.playerCase
+    );
+    // example:
+    // You won $80,000
+    // Your case contained $750,000
+    return playerCase?.value;
+};
 // const endGame = () => {
 
 // }

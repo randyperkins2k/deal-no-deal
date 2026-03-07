@@ -102,30 +102,34 @@ so: {condition && <Component />}
         --> shorthand for 'only render if condition is true'
 */
 
-
 export const BankerPanel = ({
     offer,
     round,
-    isGameOver,
     onDeal,
-    onNoDeal
+    onNoDeal,
+    phase
 }) => {
     return (
         <div className="banker-panel">
+
             <h2>Round {round}</h2>
-            {offer !== null && (
+
+            {phase === "banker" && (
                 <>
                     <h3>Bank Offer: ${offer}</h3>
-                    {!isGameOver && (
-                        <div className="banker-buttons">
-                            <button onClick={onDeal}>Deal</button>
-                            <button onClick={onNoDeal}>No Deal</button>
-                        </div>
-                    )}
+
+                    <div className="banker-buttons">
+                        <button onClick={() => onDecision("deal")}>
+                            Deal
+                        </button>
+                        <button onClick={() => onDecision("noDeal")}>
+                            No Deal
+                        </button>
+                    </div>
                 </>
             )}
 
-            {isGameOver && (
+            {phase === "gameOver" && (
                 <h3>Game Over</h3>
             )}
         </div>
