@@ -35,7 +35,7 @@ export const calculateOffer = (gameState) => {
 
     // multiplier curve
     // Math.min(x,y): caps multiplier at 0.95
-    const multiplier = Math.min(0.4 + gameState.roundNumber * 0.1, 0.95);
+    const multiplier = Math.min(0.4 + roundNumber * 0.1, 0.95);
 
     const rawOffer = ev * multiplier;
 

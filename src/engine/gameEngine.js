@@ -1,5 +1,4 @@
 
-import { calculateOffer } from "./banker.js";
 import { MONEY_VALUES } from "./constants.js";
 import shuffle from "./shuffle.js";
 
@@ -10,13 +9,13 @@ import shuffle from "./shuffle.js";
 // refactor: “Action → State Transition → Derived Flags → UI Reacts”
 
 // nice functions
-gameState.remainingValues.some(val => val >= 500000);
-const hasBigValue = cases.some(c => c.value > 1000);
+// gameState.remainingValues.some(val => val >= 500000);
+// const hasBigValue = cases.some(c => c.value > 1000);
 // check if player selected any case. works if playerCase is only
 // ever assigned from existing cases.
-gameState.playerCase !== null;
+// gameState.playerCase !== null;
 // or, check if selected case is in cases array
-gameState.cases.some(c => c.caseNumber === gameState.playerCase);
+// gameState.cases.some(c => c.caseNumber === gameState.playerCase);
 
 
 // 1 - state creation (distinct from React state)
@@ -87,11 +86,11 @@ export const openCase = (gameState, caseNumber) => {
     const bankerReady = openedThisRound >= requiredThisRound;
 
     let bankerOffer = null;
+
     let nextPhase = "opening";
 
     if (bankerReady) {
         nextPhase = "banker";
-        bankerOffer = calculateOffer(updatedRemainingValues);
     }
 
     return {

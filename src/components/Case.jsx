@@ -21,7 +21,7 @@
 // onSelect, onOpen: “Child calls parent via callback prop” 
 // State lives in parent → logic lives in parent → child triggers it.
 
-import './Case.css';
+// import './Case.css';
 
 // stateless functional (React) component
 export const Case = ({
@@ -29,6 +29,7 @@ export const Case = ({
     value,
     isOpened,
     isPlayerCase,
+    playerCase,
     onSelect, // “Child calls parent via callback prop” (see Case above from App.jsx)
     onOpen // State lives in parent → logic lives in parent → child triggers it.
 
@@ -37,9 +38,11 @@ export const Case = ({
     const handleClick = () => {
         if (isOpened) return; // guard clause
 
-        if (!isPlayerCase && onSelect) {
+        if (!playerCase) {
             onSelect(caseNumber);
-        } else if (!isOpened && onOpen) {
+            return;
+        }
+        if (!isPlayerCase) {
             onOpen(caseNumber);
         }
     }

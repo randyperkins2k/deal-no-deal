@@ -17,7 +17,8 @@ import { Case } from "./Case";
 
 export const CaseGrid = ({
     cases,
-    playerCaseNumber,
+    playerCase,
+    openedCases,
     onSelect,
     onOpen
 }) => {
@@ -28,8 +29,9 @@ export const CaseGrid = ({
                     key={c.caseNumber}
                     caseNumber={c.caseNumber}
                     value={c.value}
-                    isOpened={c.isOpened}
-                    isPlayerCase={c.caseNumber === playerCaseNumber}
+                    isOpened={openedCases.includes(c.caseNumber)}
+                    isPlayerCase={c.caseNumber === playerCase}
+                    playerCase={playerCase}
                     onSelect={onSelect}
                     onOpen={onOpen}
                 />
