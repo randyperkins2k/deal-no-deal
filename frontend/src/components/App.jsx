@@ -1,12 +1,12 @@
 import React, { useReducer, useEffect } from 'react';
 
 import { initializeGame } from '../engine/gameEngine.js'
+import { gameReducer } from '../state/gameReducer.js';
 
 import { CaseGrid } from './CaseGrid';
 import { MoneyBoard } from './MoneyBoard';
 import { BankerPanel } from './BankerPanel';
 import GameHistory from './GameHistory.jsx';
-import { gameReducer } from '../state/gameReducer.js';
 /* first React file 
   - initialize game state
   - hold React state
@@ -40,7 +40,7 @@ const App = () => {
   useEffect(() => {
     console.log("GAME STATE:", gameState);
 
-    if (gameState?.phase === "finished") {
+    if (gameState?.phase === "gameOver") {
       saveGame(gameState);
     }
   }, [gameState])
@@ -77,7 +77,9 @@ const App = () => {
   //     type: "ADVANCE_ROUND"
   //   });
   // }
-
+  const playerCaseObj = gameState.cases.find(
+    c => c.caseNumber === gameState.playerCase
+  );
   const DEBUG = false;
 
   return (
@@ -91,6 +93,16 @@ const App = () => {
         deal / no deal
       </h1>
       <MoneyBoard remainingValues={gameState.remainingValues} />
+      {playerCaseObj && (
+        <div className="player-case-display">
+          <h2>Your Case</h2>
+          <div className="player-case-box">
+            {gameState.phase === "gameOver"
+              ? `$${playerCaseObj.value}`
+              : `Case ${playerCaseObj.caseNumber}`}
+          </div>
+        </div>
+      )}
       <CaseGrid
         cases={gameState.cases}
         playerCase={gameState.playerCase}

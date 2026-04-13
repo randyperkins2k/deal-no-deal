@@ -105,8 +105,7 @@ so: {condition && <Component />}
 export const BankerPanel = ({
     offer,
     round,
-    onDeal,
-    onNoDeal,
+    onDecision,
     phase
 }) => {
     return (
