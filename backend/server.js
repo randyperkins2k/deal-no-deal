@@ -34,11 +34,16 @@ db.prepare(`
 
 // API endpoint created. localhost/games - runs this code.
 app.get("/games", (req, res) => {
-    // grabs all games, all rows
-    const games = db.prepare("SELECT * FROM games ORDER BY id DESC").all();
-    res.json(games); // sends data back to browser
-})
+  // grabs all games, all rows
+  const games = db.prepare("SELECT * FROM games ORDER BY id DESC").all();
 
+  const parsedGames = games.map(g => ({
+    ...g,
+    actionLog: JSON.parse(g.actionLog)
+  }));
+
+  res.json(parsedGames); // sends data back to browser
+});
 /* example response:
 [
   {
@@ -53,25 +58,30 @@ app.get("/games", (req, res) => {
 // ex: POST /games
 // body: { "winnings": 200, ... }
 app.post("/games", (req, res) => {
-    // extract data from request - pulls from incoming JSON
-    const { winnings, playerCase, bankerOffer, actionLog } = req.body;
+  // extract data from request - pulls from incoming JSON
+  const { winnings, playerCase, bankerOffer, actionLog } = req.body;
 
-    // insert into db, save to sqlite 
-    const result = db.prepare(`
+  // insert into db, save to sqlite 
+  const result = db.prepare(`
         INSERT INTO games (winnings, playerCase, bankerOffer, actionLog)
         VALUES (?, ?, ?, ?)
     `).run(
-        winnings,
-        playerCase,
-        bankerOffer,
-        JSON.stringify(actionLog) // sqlite stores as text (not objects)
-    );
+    winnings,
+    playerCase,
+    bankerOffer,
+    JSON.stringify(actionLog) // sqlite stores as text (not objects)
+  );
 
-    res.json({ success: true, id: result.lastInsertRowid }); // send confirmation
+  res.json({ success: true, id: result.lastInsertRowid }); // send confirmation
 })
+
+app.delete("/games/:id", (req, res) => {
+  db.prepare("DELETE FROM games WHERE id = ?").run(req.params.id);
+  res.json({ success: true });
+});
 
 // start server - listen for reqs on port 3301
 app.listen(3301, () => {
-    console.log("API running on http://localhost:3301");
+  console.log("API running on http://localhost:3301");
 });
 
